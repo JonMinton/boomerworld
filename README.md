@@ -1,0 +1,79 @@
+# Boomer World
+
+A polar-coordinate evolution of [Boomer](https://github.com/JonMinton/boomer):
+a 1v1 real-time arena shooter (human vs AI) played on the **inner surface of a
+circular world**. You walk along the circumference, gravity pulls towards the
+core, and every projectile follows a curved trajectory under radial gravity.
+
+Built with vanilla JS (ES6 modules), WebGL2, and Canvas 2D — no external
+dependencies, no build step.
+
+## How to run
+
+ES6 modules need an HTTP server. From the repo root:
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+Requires a browser with WebGL2 (any recent Chrome / Firefox / Safari).
+
+## What makes it a *world*
+
+- **Ring terrain** — a destructible polar grid (`theta × r`) wrapped seamlessly
+  around the full circle. Walk far enough in one direction and you're back
+  where you started.
+- **Radial gravity** — "down" is always towards the core. Grenades arc
+  dramatically; a fully charged shot can orbit the ring.
+- **Solar lighting** — a fixed (or slowly orbiting) Sun lights one side of the
+  ring. The lit side is warm-tinted, the dark side cool and starlit.
+- **Local light sources** — muzzle flashes, explosions, rocket trails, lava
+  pools, and lit windows illuminate the dark side. Firing in the dark gives
+  your position away.
+- **Light-aware AI** — the bot aims worse at targets in shadow, reacts slower,
+  spots your muzzle flash, dodges laser sights, and (on Hard) deliberately
+  fights from the dark.
+- **The core** — dig all the way through the crust and there's nothing to
+  stand on. The glow at the centre is not friendly.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| A / D or ←/→ | Run around the ring |
+| W / ↑ / Space | Jump (radially outward) |
+| Mouse | Aim |
+| Click / hold | Fire / charge (grenade, cluster) / sight (sniper) |
+| E | Dig |
+| 1–5 | Weapons (Rocket, Shotgun, Grenade, Sniper, Cluster) |
+| Q | Next weapon |
+| R | Restart round |
+| Esc | Menu |
+
+## Architecture
+
+Two stacked canvases:
+
+- `terrain-canvas` (WebGL2): a fragment shader maps every screen pixel through
+  the camera transform into `(theta, r)`, samples the polar material texture,
+  and applies solar + point lighting, depth shading, sky, stars, and the core
+  glow (`js/renderer.js`).
+- `overlay-canvas` (2D): players, projectiles, particles, crates, and UI,
+  positioned via the exact same camera transform (`js/camera.js`).
+
+Physics runs in world Cartesian coordinates with gravity applied towards the
+origin — equivalent to integrating in polar coordinates but simpler and free
+of angular-velocity scaling artefacts. Terrain storage, destruction
+(`destroyDisc`), and collision sampling are all polar.
+
+Game logic (weapons, AI state machine, materials, crates, audio, rounds) is
+ported from Boomer 2D — see that repo's `BOOMER_WORLD.md` for the original
+design document.
+
+## Conventions
+
+- British spellings in comments and user-facing text
+- Conventional commits (`feat:`, `fix:`, …)
+- All tuning constants live in `js/constants.js`
+- No build step — just serve the directory
