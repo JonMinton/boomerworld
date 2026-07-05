@@ -315,6 +315,22 @@ export const AI_LIGHT = Object.freeze({
     SHADOW_THRESHOLD:   0.42,
 });
 
+// ── Jetpack (low-orbit mode only; E toggles slot 0 between Dig and Jetpack)
+export const JETPACK = Object.freeze({
+    FUEL_MAX:     100,   // per round — a finite resource, like ammo
+    BURN_PER_SEC: 26,    // ≈3.8s of total thrust
+    THRUST:       0.55,  // px/frame² towards the cursor (surface gravity is 0.35)
+});
+
+// ── Atmosphere (low-orbit mode) ────────────────────────────────────
+// Fly too far above the ring surface and the air runs out.
+export const ATMOSPHERE = Object.freeze({
+    CEILING:     380,   // px above the nominal surface where the air ends
+    WARN_MARGIN: 80,    // amber warning starts this far below the ceiling
+    TICK_MS:     600,   // suffocation damage cadence
+    TICK_DMG:    4,     // hp per tick above the ceiling
+});
+
 // ── Dig damage decay ───────────────────────────────────────────────
 export const DIG_DAMAGE_DECAY = 0.3;  // damage units per second
 

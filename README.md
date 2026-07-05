@@ -31,6 +31,11 @@ Requires a browser with WebGL2 (any recent Chrome / Firefox / Safari).
   inverse square of altitude. Feel at the surface is unchanged, but charged
   shots arc into towering Keplerian ellipses — and on a Small ring, a full
   charge exceeds escape velocity and is lost to space.
+- **Jetpack (low-orbit only)** — E toggles slot 0 between Dig and Jetpack:
+  the same key opens both a tunnelling strategy and a flying one. Hold fire
+  to thrust towards the cursor on finite per-round fuel. Flying trades away
+  terrain cover, the exhaust glow gives you away at night, and above the
+  atmosphere ceiling you start to suffocate.
 - **Solar lighting** — a fixed (or slowly orbiting) Sun lights one side of the
   ring. The lit side is warm-tinted, the dark side cool and starlit.
 - **Local light sources** — muzzle flashes, explosions, rocket trails, lava
@@ -50,7 +55,7 @@ Requires a browser with WebGL2 (any recent Chrome / Firefox / Safari).
 | W / ↑ / Space | Jump (radially outward) |
 | Mouse | Aim |
 | Click / hold | Fire / charge (grenade, cluster) / sight (sniper) |
-| E | Dig |
+| E | Dig (low-orbit mode: press again to toggle Jetpack) |
 | 1–5 | Weapons (Rocket, Shotgun, Grenade, Sniper, Cluster) |
 | Q | Next weapon |
 | R | Restart round |

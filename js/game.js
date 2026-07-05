@@ -11,6 +11,7 @@ import {
     MAX_HEALTH, ROUNDS_TO_WIN, ROUND_START_DELAY,
     ROUND_TIME_LIMIT, SUDDEN_DEATH_DRAW_DELAY,
     AI_DIFFICULTY, RING_SIZES, DEFAULT_RING, SUN,
+    JETPACK, ATMOSPHERE,
 } from './constants.js';
 import { dist, clamp, randRange, normaliseAngle } from './utils.js';
 import { InputManager } from './input.js';
@@ -31,7 +32,7 @@ import {
     triggerScreenShake, getScreenShake, updateScreenShake,
 } from './ui.js';
 import { resumeAudio, playHit, playVictory, playPickup } from './audio.js';
-import { setGravityFalloff } from './gravity.js';
+import { setGravityFalloff, isLowOrbit } from './gravity.js';
 
 const STATE = Object.freeze({
     MENU:       'menu',
@@ -269,6 +270,25 @@ export class Game {
                 human.consumeAmmo();
                 human.lastFireTime = now;
             }
+        } else if (human.weapon.melee && human.jetpackMode) {
+            // ── Jetpack: hold fire to thrust towards the cursor ──
+            if (this.input.mouseDown && human.fuel > 0) {
+                const dtF = dt / 16;
+                human.fuel = Math.max(0, human.fuel - JETPACK.BURN_PER_SEC * dt / 1000);
+                const ax = Math.cos(human.aimAngle);
+                const ay = Math.sin(human.aimAngle);
+                human.vx += ax * JETPACK.THRUST * dtF;
+                human.vy += ay * JETPACK.THRUST * dtF;
+                human.onGround = false;
+
+                // Exhaust flame + thruster glow — flying at night gives you away
+                for (let i = 0; i < 2; i++) {
+                    this.particles.emitTrail(
+                        human.x - ax * 16, human.y - ay * 16,
+                        [255, 170 + Math.random() * 60, 60]);
+                }
+                this.lights.addFrame(human.x, human.y, 75, 0.5, [255, 190, 110]);
+            }
         } else if (human.weapon.melee) {
             if (this.input.mouseDown && human.canFire(now)) {
                 const muzzle = human.getMuzzle();
@@ -350,6 +370,25 @@ export class Game {
             p.updatePhysics(dt, this.terrain);
         }
         this.terrain.decayDigDamage(dt);
+
+        // ── Atmosphere: above the ceiling the air runs out ─────────
+        if (isLowOrbit()) {
+            for (const p of this.players) {
+                if (p.dead) continue;
+                const alt = p.r - this.terrain.ringR;
+                if (alt > ATMOSPHERE.CEILING) {
+                    p.thinAirTimer += dt;
+                    if (p.thinAirTimer >= ATMOSPHERE.TICK_MS) {
+                        p.thinAirTimer = 0;
+                        p.takeDamage(ATMOSPHERE.TICK_DMG);
+                        spawnDamageNumber(p.x, p.y, ATMOSPHERE.TICK_DMG);
+                        playHit();
+                    }
+                } else {
+                    p.thinAirTimer = 0;
+                }
+            }
+        }
 
         // ── Lights & projectiles ────────────────────────────────────
         // Lights first: clears per-frame lights that weapons re-add below.
@@ -558,6 +597,9 @@ export class Game {
         drawHUD(ctx, this.players, this.roundTimer, this.camera,
             this.terrain, this.pickups, this.lights, 16);
 
+        // Thin-air warning (low-orbit mode)
+        this._drawAtmosphereWarning(ctx, now);
+
         // State overlays
         if (this.state === STATE.COUNTDOWN) {
             drawCountdown(ctx, this.countdownText);
@@ -569,6 +611,27 @@ export class Game {
             }
         } else if (this.state === STATE.MATCH_OVER) {
             drawMatchOver(ctx, this.roundWinner);
+        }
+    }
+
+    /** Altitude warning when the human climbs out of the atmosphere. */
+    _drawAtmosphereWarning(ctx, now) {
+        if (!isLowOrbit()) return;
+        const human = this.players[0];
+        if (human.dead) return;
+        const alt = human.r - this.terrain.ringR;
+
+        if (alt > ATMOSPHERE.CEILING) {
+            const pulse = 0.55 + 0.45 * Math.abs(Math.sin(now * 0.008));
+            ctx.fillStyle = `rgba(255,60,40,${pulse})`;
+            ctx.font = 'bold 22px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('THIN AIR — DESCEND!', CANVAS_WIDTH / 2, 92);
+        } else if (alt > ATMOSPHERE.CEILING - ATMOSPHERE.WARN_MARGIN) {
+            ctx.fillStyle = 'rgba(255,170,60,0.8)';
+            ctx.font = 'bold 14px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('air thinning...', CANVAS_WIDTH / 2, 92);
         }
     }
 

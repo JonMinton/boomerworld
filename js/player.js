@@ -9,10 +9,10 @@
 import {
     PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_SPEED, JUMP_SPEED,
     MAX_HEALTH, GRAVITY, TERMINAL_VELOCITY, FRICTION, AIR_FRICTION,
-    WEAPON_LIST, DAMAGE_FLASH_DURATION, MAT,
+    WEAPON_LIST, DAMAGE_FLASH_DURATION, MAT, JETPACK,
 } from './constants.js';
 import { clamp, shadeColour } from './utils.js';
-import { gravityScale } from './gravity.js';
+import { gravityScale, isLowOrbit } from './gravity.js';
 import { playJump, playSwitch } from './audio.js';
 
 export class Player {
@@ -49,6 +49,9 @@ export class Player {
         this.sighting     = false;
         this.sightStart   = 0;
         this.clusterMineMode = false;
+        this.jetpackMode = false;              // slot 0 as jetpack (low-orbit only)
+        this.fuel = JETPACK.FUEL_MAX;
+        this.thinAirTimer = 0;
         this.ammo = {};
         this._initAmmo();
 
@@ -97,6 +100,9 @@ export class Player {
         this.sighting = false;
         this.sightStart = 0;
         this.clusterMineMode = false;
+        this.jetpackMode = false;
+        this.fuel = JETPACK.FUEL_MAX;
+        this.thinAirTimer = 0;
         this.damageFlashEnd = 0;
         this.onGround = false;
         this._initAmmo();
@@ -119,6 +125,11 @@ export class Player {
             playSwitch();
         } else if (idx === this.weaponIndex && this.weapon.id === 'cluster') {
             this.clusterMineMode = !this.clusterMineMode;
+            playSwitch();
+        } else if (idx === this.weaponIndex && this.weapon.id === 'digger' && isLowOrbit()) {
+            // In low-orbit mode E toggles the tool: tunnel under the world
+            // or fly above it
+            this.jetpackMode = !this.jetpackMode;
             playSwitch();
         }
     }

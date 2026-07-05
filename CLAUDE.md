@@ -37,6 +37,12 @@ Needs WebGL2 (all modern browsers).
 | `js/maps.js` | 4 ring themes (Grasslands, Desert, Urban Ring, Volcanic) generated in polar space; registers static lights |
 | `js/ui.js` | HUD, ring minimap, menus (map / difficulty / ring size / orbiting sun / low-orbit gravity), damage numbers, screen shake |
 | `js/gravity.js` | Gravity model: constant-magnitude by default (no escape velocity); optional inverse-square falloff (low-orbit mode) via `gravityScale(r)`, used by every system that integrates gravity |
+
+Low-orbit mode extras: E toggles slot 0 Dig↔Jetpack (`player.jetpackMode`,
+finite `player.fuel`, thrust handled in `game._updatePlaying`); an
+atmosphere ceiling (`ATMOSPHERE` in constants) suffocates players above
+`ringR + 380` — applies to both players for fairness. The AI does not yet
+fly (future work: aerial behaviours + counter-play).
 | `js/game.js` | Orchestrator: states, main loop, input→fire branching, explosion processing, round flow |
 
 ## Key design decisions

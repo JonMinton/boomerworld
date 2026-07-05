@@ -7,10 +7,11 @@
 
 import {
     CANVAS_WIDTH, CANVAS_HEIGHT, MAX_HEALTH, WEAPON_LIST,
-    AI_DIFFICULTY, RING_SIZES, ROUNDS_TO_WIN,
+    AI_DIFFICULTY, RING_SIZES, ROUNDS_TO_WIN, JETPACK,
 } from './constants.js';
 import { MAP_DEFS } from './maps.js';
 import { clamp, lerp, normaliseAngle } from './utils.js';
+import { isLowOrbit } from './gravity.js';
 
 // ── Damage Numbers (world-anchored) ─────────────────────────────────
 
@@ -199,12 +200,18 @@ function _drawWeaponHUD(ctx, player) {
         ctx.fillText(`[${keyLabel}]`, bx + 3, y + 13);
 
         ctx.font = '10px monospace';
-        const displayName = (w.id === 'cluster' && player.clusterMineMode) ? 'Cluster Mine' : w.name;
+        const isJetpack = w.id === 'digger' && player.jetpackMode;
+        const displayName = isJetpack ? 'Jetpack'
+            : (w.id === 'cluster' && player.clusterMineMode) ? 'Cluster Mine' : w.name;
         ctx.fillText(displayName, bx + 26, y + 13);
 
         ctx.textAlign = 'right';
         ctx.font = 'bold 10px monospace';
-        if (ammoCount === null) {
+        if (isJetpack) {
+            const fuel = Math.ceil(player.fuel);
+            ctx.fillStyle = fuel <= 15 ? '#f44' : '#ccc';
+            ctx.fillText(`${fuel}`, bx + slotW - 3, y + 13);
+        } else if (ammoCount === null) {
             ctx.fillStyle = '#666';
             ctx.fillText('∞', bx + slotW - 3, y + 13);
         } else if (ammoCount > 0) {
@@ -231,13 +238,29 @@ function _drawWeaponHUD(ctx, player) {
             ctx.textAlign = 'left';
         }
 
+        // In low-orbit mode E toggles slot 0 between digging and flying
+        if (w.id === 'digger' && isLowOrbit()) {
+            ctx.fillStyle = player.jetpackMode ? 'rgba(255,190,110,0.8)' : 'rgba(200,180,140,0.5)';
+            ctx.font = 'bold 8px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(player.jetpackMode ? 'JET' : 'DIG', bx + slotW - 3, y + 32);
+            ctx.textAlign = 'left';
+        }
+
         if (w.sighted && hasAmmo) {
             ctx.fillStyle = 'rgba(255,80,60,0.5)';
             ctx.font = '8px monospace';
             ctx.fillText('SIGHT', bx + 26, y + 32);
         }
 
-        if (isActive && hasAmmo) {
+        if (isActive && isJetpack) {
+            // Fuel bar instead of cooldown
+            const frac = clamp(player.fuel / JETPACK.FUEL_MAX, 0, 1);
+            const r = Math.round(lerp(220, 90, frac));
+            const gCol = Math.round(lerp(60, 200, frac));
+            ctx.fillStyle = `rgb(${r},${gCol},40)`;
+            ctx.fillRect(bx + 3, y + 28, (slotW - 6) * frac, 4);
+        } else if (isActive && hasAmmo) {
             const now = performance.now();
             const coolFrac = clamp((now - player.lastFireTime) / w.cooldown, 0, 1);
             ctx.fillStyle = coolFrac >= 1 ? '#4f4' : '#f44';
@@ -571,7 +594,7 @@ export function drawMainMenu(ctx, sel, hover) {
     drawToggle(sunX, sel.orbitSun, hover.sun,
         'Orbiting Sun', 'day and night shift mid-match');
     drawToggle(gravX, sel.lowOrbit, hover.grav,
-        'Low-Orbit Gravity', 'gravity fades with altitude');
+        'Low-Orbit Gravity', 'gravity fades aloft · E toggles dig/jetpack');
 
     // ── Start button ──
     const startX = CANVAS_WIDTH / 2 - 100;
