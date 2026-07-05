@@ -277,13 +277,31 @@ export class Game {
                     const absLocal = Math.abs(localAim);
                     const nearHorizontal = absLocal < Math.PI / 6 || absLocal > Math.PI - Math.PI / 6;
                     if (nearHorizontal) {
-                        const maxPush = human.weapon.meleeRange * 0.4;
+                        // Push per dig is capped so consecutive dig discs
+                        // (R = 18 bore radius, h = 15 corridor half-height)
+                        // so every corridor cell lies inside TWO consecutive
+                        // dig discs — multi-hit materials (rock, brick) are
+                        // then fully cleared at head/foot height and never
+                        // leave single-hit rim crumbs that jam the tunnel.
+                        const maxPush = human.weapon.meleeRange * 0.25;
+                        // Ray-march in 1px steps — stop before entering solid
+                        // terrain. Only the LEADING half of the body is
+                        // checked (inset 2px radially, like the walking
+                        // collision checks): the circular bore tapers at the
+                        // tunnel mouth, so a rim lip grazing the trailing
+                        // half must not veto progress into cleared space.
+                        // Re-checking every 1px step means nothing can reach
+                        // the trailing half without first crossing the
+                        // leading-half check, so this cannot phase through
+                        // intact material.
                         let pushDist = 0;
-                        const step = 2;
+                        const step = 1;
                         while (pushDist + step <= maxPush) {
                             const nx = human.x + ax * (pushDist + step);
                             const ny = human.y + ay * (pushDist + step);
-                            if (this.terrain.boxCollides(nx, ny, human.halfW, human.halfH)) break;
+                            const fx = nx + ax * (human.halfW / 2);
+                            const fy = ny + ay * (human.halfW / 2);
+                            if (this.terrain.boxCollides(fx, fy, human.halfW / 2, human.halfH - 3)) break;
                             pushDist += step;
                         }
                         if (pushDist > 0) {

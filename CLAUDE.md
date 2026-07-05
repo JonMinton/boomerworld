@@ -75,8 +75,18 @@ Needs WebGL2 (all modern browsers).
   ≤500 px engagements, which is where the state machine fights.
 - Hitscan sniper and its laser sight are straight world lines (light doesn't
   curve); projectiles do curve. Intentional.
-- `boxCollides`/player collision sample every 4 px of the box edges — thin
-  (<4 px) terrain slivers can occasionally be tunnelled through.
+- `boxCollides` samples the box perimeter at 1 px (do not coarsen it: the
+  dig push guard relies on it to stop thin slivers being phased through).
+  Player movement resolvers still sample every 4 px across the body — same
+  tolerance as flat Boomer.
+- Dig invariants (mirrored in flat Boomer — keep in sync): the bore
+  (blastRadius 20 → 40 px) must exceed the player height (34 px) with
+  margin for aim jitter; cumulative digs apply UNIFORM power (no falloff)
+  so bores have no impassable rim lips; the push ray-march checks only the
+  LEADING half of the body (inset 3 px radially) at 1 px steps; push per
+  dig ≤ meleeRange × 0.25 so consecutive bores double-cover multi-hit
+  materials at head height. Breaking any of these either re-opens
+  phase-through-terrain digging or deadlocks tunnelling.
 - Ring size changes rebuild Terrain/Camera at match start
   (`game._startMatch`); the renderer re-allocates its textures via
   `attachTerrain`.

@@ -166,8 +166,10 @@ export class Terrain {
                 if (mat === MAT.AIR || mat === MAT.LAVA) continue;
 
                 const resistance = MAT_RESISTANCE[mat] || 1;
+                // Explosions weaken towards the blast edge; digs apply uniform
+                // power so a cleared bore is consistent (no impassable lips)
                 const distFrac = Math.sqrt(d2) / radius;
-                const effectivePower = power * (1 - distFrac * 0.6);
+                const effectivePower = cumulative ? power : power * (1 - distFrac * 0.6);
 
                 if (cumulative) {
                     const dmg = (this.digDamage.get(idx) || 0) + effectivePower;
@@ -270,7 +272,9 @@ export class Terrain {
 
     /**
      * Does a player-sized rotated AABB (aligned to the local radial frame)
-     * centred at (cx, cy) overlap solid terrain? Samples the box edges.
+     * centred at (cx, cy) overlap solid terrain? Samples the box perimeter
+     * at 1px density — coarser sampling lets thin terrain slivers slip
+     * between sample points and be phased through during the dig push.
      */
     boxCollides(cx, cy, halfW, halfH) {
         const r = Math.sqrt(cx * cx + cy * cy) || 1;
@@ -278,12 +282,12 @@ export class Terrain {
         const tx = -uy,   ty = ux;
 
         // Top and bottom edges
-        for (let a = -halfW + 1; a <= halfW - 1; a += 4) {
+        for (let a = -halfW; a <= halfW; a += 1) {
             if (this.isSolidWorld(cx + tx * a - ux * halfH, cy + ty * a - uy * halfH)) return true;
             if (this.isSolidWorld(cx + tx * a + ux * halfH, cy + ty * a + uy * halfH)) return true;
         }
         // Left and right edges
-        for (let b = -halfH + 1; b <= halfH - 1; b += 4) {
+        for (let b = -halfH + 1; b <= halfH - 1; b += 1) {
             if (this.isSolidWorld(cx - tx * halfW + ux * b, cy - ty * halfW + uy * b)) return true;
             if (this.isSolidWorld(cx + tx * halfW + ux * b, cy + ty * halfW + uy * b)) return true;
         }

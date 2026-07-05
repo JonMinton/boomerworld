@@ -103,8 +103,10 @@ export class WeaponSystem {
     /** Melee dig: destroy terrain in a short arc and damage nearby players. */
     _fireMelee(weapon, x, y, aimAngle, ownerIndex) {
         const range = weapon.meleeRange || 40;
-        const hitX = x + Math.cos(aimAngle) * (range * 0.42);
-        const hitY = y + Math.sin(aimAngle) * (range * 0.42);
+        // Dig disc sits just beyond the muzzle so the bore starts behind the
+        // player's leading edge — the space about to be occupied is cleared
+        const hitX = x + Math.cos(aimAngle) * (range * 0.1);
+        const hitY = y + Math.sin(aimAngle) * (range * 0.1);
 
         const destructRadius = weapon.blastRadius * weapon.terrainDestruct;
         const power = weapon.digPower || 2;
