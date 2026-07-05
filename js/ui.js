@@ -535,39 +535,43 @@ export function drawMainMenu(ctx, sel, hover) {
         ctx.fillText(rs.blurb, bx + 67, ringY + 34);
     }
 
-    // ── Orbiting sun toggle ──
-    const sunX = CANVAS_WIDTH / 2 - 110;
-    const sunY = 486;
-    const sunW = 220;
-    const sunH = 38;
-
-    ctx.fillStyle = hover.sun ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.05)';
-    ctx.fillRect(sunX, sunY, sunW, sunH);
-    if (sel.orbitSun) {
-        ctx.strokeStyle = '#ff6b35';
+    // ── Mode toggles: orbiting sun, low-orbit gravity ──
+    const togW = 250;
+    const togH = 38;
+    const togY = 486;
+    const drawToggle = (x, checked, hovered, label, blurb) => {
+        ctx.fillStyle = hovered ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.05)';
+        ctx.fillRect(x, togY, togW, togH);
+        if (checked) {
+            ctx.strokeStyle = '#ff6b35';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, togY, togW, togH);
+        }
+        const cbX = x + 12;
+        const cbY = togY + 11;
+        const cbS = 16;
+        ctx.strokeStyle = checked ? '#ff6b35' : '#777';
         ctx.lineWidth = 2;
-        ctx.strokeRect(sunX, sunY, sunW, sunH);
-    }
-
-    const cbX = sunX + 12;
-    const cbY = sunY + 11;
-    const cbS = 16;
-    ctx.strokeStyle = sel.orbitSun ? '#ff6b35' : '#777';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(cbX, cbY, cbS, cbS);
-    if (sel.orbitSun) {
-        ctx.fillStyle = '#ff6b35';
-        ctx.fillRect(cbX + 3, cbY + 3, cbS - 6, cbS - 6);
-    }
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = sel.orbitSun ? '#fff' : '#aaa';
-    ctx.font = 'bold 14px monospace';
-    ctx.fillText('Orbiting Sun', cbX + cbS + 10, sunY + 20);
-    ctx.fillStyle = '#666';
-    ctx.font = '9px monospace';
-    ctx.fillText('day and night shift mid-match', cbX + cbS + 10, sunY + 32);
-    ctx.textAlign = 'center';
+        ctx.strokeRect(cbX, cbY, cbS, cbS);
+        if (checked) {
+            ctx.fillStyle = '#ff6b35';
+            ctx.fillRect(cbX + 3, cbY + 3, cbS - 6, cbS - 6);
+        }
+        ctx.textAlign = 'left';
+        ctx.fillStyle = checked ? '#fff' : '#aaa';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(label, cbX + cbS + 10, togY + 20);
+        ctx.fillStyle = '#666';
+        ctx.font = '9px monospace';
+        ctx.fillText(blurb, cbX + cbS + 10, togY + 32);
+        ctx.textAlign = 'center';
+    };
+    const sunX  = CANVAS_WIDTH / 2 - togW - 10;
+    const gravX = CANVAS_WIDTH / 2 + 10;
+    drawToggle(sunX, sel.orbitSun, hover.sun,
+        'Orbiting Sun', 'day and night shift mid-match');
+    drawToggle(gravX, sel.lowOrbit, hover.grav,
+        'Low-Orbit Gravity', 'gravity fades with altitude');
 
     // ── Start button ──
     const startX = CANVAS_WIDTH / 2 - 100;
@@ -598,7 +602,8 @@ export function drawMainMenu(ctx, sel, hover) {
         ringRegions: ringKeys.map((key, i) => ({
             x: ringStartX + i * 150, y: ringY, w: 135, h: 44, key,
         })),
-        sunRegion: { x: sunX, y: sunY, w: sunW, h: sunH },
+        sunRegion:  { x: sunX,  y: togY, w: togW, h: togH },
+        gravRegion: { x: gravX, y: togY, w: togW, h: togH },
         startRegion: { x: startX, y: startY, w: startW, h: startH },
     };
 }

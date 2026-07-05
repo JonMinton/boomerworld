@@ -7,6 +7,7 @@
 
 import { MAX_PARTICLES, GRAVITY } from './constants.js';
 import { randRange } from './utils.js';
+import { gravityScale } from './gravity.js';
 
 export class ParticleSystem {
     constructor() {
@@ -25,7 +26,7 @@ export class ParticleSystem {
 
             // Radial gravity towards the ring centre
             const r = Math.sqrt(p.x * p.x + p.y * p.y) || 1;
-            const g = GRAVITY * p.gravity * dtF;
+            const g = GRAVITY * p.gravity * gravityScale(r) * dtF;
             p.vx -= (p.x / r) * g;
             p.vy -= (p.y / r) * g;
 

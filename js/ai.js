@@ -14,6 +14,7 @@ import {
     AI_DIFFICULTY, AI_LIGHT, WEAPON_LIST, GRAVITY, MAX_HEALTH,
 } from './constants.js';
 import { dist, randRange, normaliseAngle, clamp, lerp, thetaOf, radiusOf } from './utils.js';
+import { gravityScale } from './gravity.js';
 
 const STATE = Object.freeze({
     IDLE:   'idle',
@@ -538,8 +539,9 @@ export class AIController {
 
         for (let step = 0; step < 120; step++) {
             const r = radiusOf(px, py) || 1;
-            vx -= (px / r) * grav;
-            vy -= (py / r) * grav;
+            const g = grav * gravityScale(r);
+            vx -= (px / r) * g;
+            vy -= (py / r) * g;
             px += vx;
             py += vy;
 

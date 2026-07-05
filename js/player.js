@@ -12,6 +12,7 @@ import {
     WEAPON_LIST, DAMAGE_FLASH_DURATION, MAT,
 } from './constants.js';
 import { clamp, shadeColour } from './utils.js';
+import { gravityScale } from './gravity.js';
 import { playJump, playSwitch } from './audio.js';
 
 export class Player {
@@ -214,11 +215,12 @@ export class Player {
         if (this.dead) return;
         const dtF = dt / 16;
 
-        let { ux, uy, tx, ty } = this.frame();
+        let { ux, uy, tx, ty, r } = this.frame();
 
-        // Radial gravity
-        this.vx -= ux * GRAVITY * dtF;
-        this.vy -= uy * GRAVITY * dtF;
+        // Radial gravity (weakens with altitude in low-orbit mode)
+        const g = GRAVITY * gravityScale(r) * dtF;
+        this.vx -= ux * g;
+        this.vy -= uy * g;
 
         // Decompose into the local frame
         let vTan = this.vx * tx + this.vy * ty;

@@ -35,7 +35,8 @@ Needs WebGL2 (all modern browsers).
 | `js/pickups.js` | Parachute ammo crates descending radially |
 | `js/particles.js` | World-space particles under radial gravity |
 | `js/maps.js` | 4 ring themes (Grasslands, Desert, Urban Ring, Volcanic) generated in polar space; registers static lights |
-| `js/ui.js` | HUD, ring minimap, menus (map / difficulty / ring size / orbiting sun), damage numbers, screen shake |
+| `js/ui.js` | HUD, ring minimap, menus (map / difficulty / ring size / orbiting sun / low-orbit gravity), damage numbers, screen shake |
+| `js/gravity.js` | Gravity model: constant-magnitude by default (no escape velocity); optional inverse-square falloff (low-orbit mode) via `gravityScale(r)`, used by every system that integrates gravity |
 | `js/game.js` | Orchestrator: states, main loop, input→fire branching, explosion processing, round flow |
 
 ## Key design decisions

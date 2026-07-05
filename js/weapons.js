@@ -8,6 +8,7 @@
 
 import { WEAPON_LIST, GRAVITY, MUZZLE_FLASH } from './constants.js';
 import { dist, angle, lerp, randRange, normaliseAngle, thetaOf, radiusOf } from './utils.js';
+import { gravityScale } from './gravity.js';
 import { playExplosion, playShot } from './audio.js';
 
 /** A single in-flight projectile. */
@@ -263,7 +264,7 @@ export class WeaponSystem {
 
             // Radial gravity towards the ring centre
             const pr = radiusOf(p.x, p.y) || 1;
-            const g = p.weapon.gravity * GRAVITY * dtF * 10;
+            const g = p.weapon.gravity * GRAVITY * gravityScale(pr) * dtF * 10;
             p.vx -= (p.x / pr) * g;
             p.vy -= (p.y / pr) * g;
 

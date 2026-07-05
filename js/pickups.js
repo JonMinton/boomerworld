@@ -7,6 +7,7 @@
 
 import { CRATE, WEAPON_LIST } from './constants.js';
 import { randRange, normaliseAngle, thetaOf, radiusOf, polarToWorld, shadeColour } from './utils.js';
+import { gravityScale } from './gravity.js';
 
 function createCrate(x, y) {
     return {
@@ -89,7 +90,7 @@ export class PickupSystem {
                 if (c.hasParachute) {
                     c.vRad = -CRATE.PARACHUTE_SPEED;
                 } else {
-                    c.vRad -= CRATE.FREEFALL_GRAVITY * dtSec * 60;
+                    c.vRad -= CRATE.FREEFALL_GRAVITY * gravityScale(r) * dtSec * 60;
                     c.vRad = Math.max(c.vRad, -CRATE.TERMINAL_VEL);
                 }
 

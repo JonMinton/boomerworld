@@ -25,7 +25,12 @@ Requires a browser with WebGL2 (any recent Chrome / Firefox / Safari).
   around the full circle. Walk far enough in one direction and you're back
   where you started.
 - **Radial gravity** — "down" is always towards the core. Grenades arc
-  dramatically; a fully charged shot can orbit the ring.
+  dramatically; a fully charged shot can orbit the ring. By default gravity
+  has constant strength at any altitude, so nothing can ever escape.
+- **Low-orbit gravity (menu toggle)** — gravity instead fades with the
+  inverse square of altitude. Feel at the surface is unchanged, but charged
+  shots arc into towering Keplerian ellipses — and on a Small ring, a full
+  charge exceeds escape velocity and is lost to space.
 - **Solar lighting** — a fixed (or slowly orbiting) Sun lights one side of the
   ring. The lit side is warm-tinted, the dark side cool and starlit.
 - **Local light sources** — muzzle flashes, explosions, rocket trails, lava

@@ -31,6 +31,7 @@ import {
     triggerScreenShake, getScreenShake, updateScreenShake,
 } from './ui.js';
 import { resumeAudio, playHit, playVictory, playPickup } from './audio.js';
+import { setGravityFalloff } from './gravity.js';
 
 const STATE = Object.freeze({
     MENU:       'menu',
@@ -86,6 +87,7 @@ export class Game {
             difficulty: 'MEDIUM',
             ring: DEFAULT_RING,
             orbitSun: false,
+            lowOrbit: false,
         };
         this.menuHover = {};
         this.menuRegions = null;
@@ -138,7 +140,7 @@ export class Game {
             const mx = this.input.mouseX;
             const my = this.input.mouseY;
             const inside = (r) => mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h;
-            this.menuHover = { map: null, diff: null, ring: null, sun: false, start: false };
+            this.menuHover = { map: null, diff: null, ring: null, sun: false, grav: false, start: false };
 
             for (const r of this.menuRegions.mapRegions) {
                 if (inside(r)) {
@@ -171,6 +173,13 @@ export class Game {
                 this.menuHover.sun = true;
                 if (this.input.mouseJustPressed) {
                     this.sel.orbitSun = !this.sel.orbitSun;
+                    resumeAudio();
+                }
+            }
+            if (inside(this.menuRegions.gravRegion)) {
+                this.menuHover.grav = true;
+                if (this.input.mouseJustPressed) {
+                    this.sel.lowOrbit = !this.sel.lowOrbit;
                     resumeAudio();
                 }
             }
@@ -638,6 +647,7 @@ export class Game {
 
         this.ai.setDifficulty(this.sel.difficulty);
         this.lights.sunAngle = SUN.DEFAULT_ANGLE;
+        setGravityFalloff(this.sel.lowOrbit, this.terrain.ringR);
 
         this._startRound();
     }
