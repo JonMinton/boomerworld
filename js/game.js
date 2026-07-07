@@ -92,6 +92,7 @@ export class Game {
         };
         this.menuHover = {};
         this.menuRegions = null;
+        this.showChangelog = false;
 
         // Timers
         this.countdownTimer = 0;
@@ -140,8 +141,27 @@ export class Game {
         if (this.menuRegions) {
             const mx = this.input.mouseX;
             const my = this.input.mouseY;
-            const inside = (r) => mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h;
-            this.menuHover = { map: null, diff: null, ring: null, sun: false, grav: false, start: false };
+            const inside = (r) => r && mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h;
+            this.menuHover = { map: null, diff: null, ring: null, sun: false, grav: false,
+                start: false, news: false, newsClose: false };
+
+            // While the What's New panel is open it swallows all clicks
+            if (this.showChangelog) {
+                if (inside(this.menuRegions.newsCloseRegion)) {
+                    this.menuHover.newsClose = true;
+                    if (this.input.mouseJustPressed) this.showChangelog = false;
+                } else if (this.input.mouseJustPressed || this.input.wasPressed('escape')) {
+                    this.showChangelog = false;
+                }
+                return;
+            }
+            if (inside(this.menuRegions.newsRegion)) {
+                this.menuHover.news = true;
+                if (this.input.mouseJustPressed) {
+                    this.showChangelog = true;
+                    return;
+                }
+            }
 
             for (const r of this.menuRegions.mapRegions) {
                 if (inside(r)) {
@@ -562,7 +582,7 @@ export class Game {
         const ctx = this.ctx;
 
         if (this.state === STATE.MENU) {
-            this.menuRegions = drawMainMenu(ctx, this.sel, this.menuHover);
+            this.menuRegions = drawMainMenu(ctx, this.sel, this.menuHover, this.showChangelog);
             return;
         }
 

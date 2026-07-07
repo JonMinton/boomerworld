@@ -10,6 +10,7 @@ import {
     AI_DIFFICULTY, RING_SIZES, ROUNDS_TO_WIN, JETPACK,
 } from './constants.js';
 import { MAP_DEFS } from './maps.js';
+import { CHANGELOG } from './changelog.js';
 import { clamp, lerp, normaliseAngle } from './utils.js';
 import { isLowOrbit } from './gravity.js';
 
@@ -434,10 +435,71 @@ function _drawMinimap(ctx, terrain, players, pickups, lights, cam) {
 
 // ── Menus ───────────────────────────────────────────────────────────
 
+/** What's New panel drawn over the menu; returns its close region. */
+function drawChangelogPanel(ctx, hover) {
+    ctx.fillStyle = 'rgba(0,0,0,0.72)';
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    const pw = 560;
+    const ph = 150 + CHANGELOG.length * 58;
+    const px = CANVAS_WIDTH / 2 - pw / 2;
+    const py = Math.max(50, CANVAS_HEIGHT / 2 - ph / 2);
+
+    ctx.fillStyle = '#141428';
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = '#ff6b35';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px, py, pw, ph);
+
+    ctx.fillStyle = '#ff6b35';
+    ctx.font = 'bold 22px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText("WHAT'S NEW", CANVAS_WIDTH / 2, py + 34);
+
+    const tagColours = { new: '#6c4', toggle: '#4af', fix: '#fa5' };
+    let ey = py + 66;
+    for (const e of CHANGELOG) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = tagColours[e.tag] || '#888';
+        ctx.font = 'bold 9px monospace';
+        ctx.fillText(e.tag.toUpperCase(), px + 22, ey);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(e.title, px + 74, ey);
+        ctx.fillStyle = '#777';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(e.date, px + pw - 22, ey);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#aaa';
+        ctx.font = '11px monospace';
+        ctx.fillText(e.blurb, px + 74, ey + 17);
+        ey += 58;
+    }
+
+    // Close button
+    const cw = 120, chh = 32;
+    const cxB = CANVAS_WIDTH / 2 - cw / 2;
+    const cyB = py + ph - 46;
+    ctx.fillStyle = hover.newsClose ? '#ff8c55' : '#ff6b35';
+    ctx.fillRect(cxB, cyB, cw, chh);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('CLOSE', CANVAS_WIDTH / 2, cyB + 21);
+
+    ctx.fillStyle = '#555';
+    ctx.font = '10px monospace';
+    ctx.fillText('full log: FEATURES.md in the repo', CANVAS_WIDTH / 2, py + ph - 56);
+
+    return { x: cxB, y: cyB, w: cw, h: chh };
+}
+
 /**
  * Draw the main menu; returns clickable regions.
+ * @param {boolean} showNews - render the What's New panel over the menu
  */
-export function drawMainMenu(ctx, sel, hover) {
+export function drawMainMenu(ctx, sel, hover, showNews = false) {
     ctx.fillStyle = '#0c0c1c';
     ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
@@ -615,7 +677,27 @@ export function drawMainMenu(ctx, sel, hover) {
     ctx.fillText('E: Dig  |  1-5: Weapons  |  Q: Next  |  Hold: Charge (Grenade/Cluster) / Sight (Sniper)', CANVAS_WIDTH / 2, 656);
     ctx.fillText('Fire in the dark and your muzzle flash gives you away...', CANVAS_WIDTH / 2, 682);
 
+    // What's New button (top-right)
+    const newsW = 130, newsH = 30;
+    const newsX = CANVAS_WIDTH - newsW - 24;
+    const newsY = 24;
+    ctx.fillStyle = hover.news ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.07)';
+    ctx.fillRect(newsX, newsY, newsW, newsH);
+    ctx.strokeStyle = 'rgba(255,107,53,0.6)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(newsX, newsY, newsW, newsH);
+    ctx.fillStyle = hover.news ? '#fff' : '#bbb';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText("WHAT'S NEW", newsX + newsW / 2, newsY + 20);
+
+    let newsCloseRegion = null;
+    if (showNews) {
+        newsCloseRegion = drawChangelogPanel(ctx, hover);
+    }
+
     return {
+        newsRegion: { x: newsX, y: newsY, w: newsW, h: newsH },
+        newsCloseRegion,
         mapRegions: MAP_DEFS.map((_, i) => ({
             x: mapStartX + i * 140, y: mapY, w: 125, h: 60, index: i,
         })),

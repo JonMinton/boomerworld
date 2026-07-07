@@ -1,0 +1,108 @@
+# Boomer World — Feature Log
+
+An autonomously proposed, prioritised and implemented feature programme
+(July 2026). Abbreviated entries appear in-game under **What's New** on the
+main menu (`js/changelog.js` — keep the two in sync when adding entries).
+
+## Design principles used to prioritise
+
+1. **Deepen what is distinctive.** Boomer World's identity is radial
+   gravity, solar light, and traversal *choice* (through via dig, over via
+   clamber, above via jetpack). Features that exploit those systems beat
+   generic genre content.
+2. **Leverage before building.** Prefer features that reuse the existing
+   explosion, light, crate and particle plumbing.
+3. **Defaults stay balanced.** Anything that greatly changes match dynamics
+   ships as a menu toggle (like Orbiting Sun and Low-Orbit Gravity), not as
+   the default. Skill-depth or economy refinements can be defaults.
+4. **Iterate then revise.** Each feature lands as a first-cut commit, gets
+   playtested in the browser harness, then receives a tuning commit.
+
+## The slate
+
+| # | Feature | Default? | Status |
+|---|---|---|---|
+| 1 | Grapple hook | On (it is a tool, with skill + exposure costs) | Planned |
+| 2 | Meteor storms | Menu toggle, default off | Planned |
+| 3 | Med-kit crates | On (low frequency) | Planned |
+| 4 | Headshots | On | Planned |
+
+Considered and deferred: weapon upgrade trees and character classes (large
+scope, better after multiplayer prerequisites), lava flow simulation
+(map-specific payoff), homing missile (overlaps rocket's role), best-of-N
+menu option (low gameplay value). Multiplayer groundwork remains logged in
+`../boomer/TODO.md`.
+
+---
+
+## 1. Grapple hook — *the swing route*
+
+**What:** Press **F** to fire a hook towards the cursor. If it bites
+terrain within range the rope goes taut: you swing as a pendulum under
+radial gravity, pumping with A/D. Hold **W** to reel in (climb), press
+**F** again (or wall-land) to release, keeping your momentum. Firing the
+hook again re-throws it.
+
+**Why first:** a pendulum under *radial* gravity is the most
+boomerworld-specific mechanic available — swings curve with the world, and
+a well-timed release turns stored swing into a ballistic arc that can
+orbit. It also completes the traversal triad on tall Urban towers: dig
+through, clamber over, or hook the roof and swing past. Costs that keep it
+honest: you are airborne and exposed the whole time, the rope needs a
+terrain anchor (no rope in open space), and blasts sever your line.
+
+**Status / tuning notes:**
+- v1 plan: hook range ~560, straight flight, reel ~2.2 px/frame,
+  explosions sever the line; AI does not grapple in v1 (future work, like
+  the jetpack).
+- *(playtest notes to be added after the harness run)*
+
+## 2. Meteor storms — *the sky is a weapon* (menu toggle)
+
+**What:** With **Meteors** enabled, every ~25–45 s a storm warning sounds:
+a sector of the ring is bombarded by glowing meteors that fall radially
+inward, tearing craters, hurting anyone caught in the open, and lighting
+the night side as they burn. Storms favour the sector the players occupy —
+sheltering (or digging in) matters.
+
+**Why:** it turns the terrain-destruction engine into weather, resculpts
+the map over long rounds, and creates forced-movement moments the AI's
+dodge logic can already respond to. It rewrites match dynamics wholesale,
+so it is a toggle, default off (principle 3).
+
+**Status / tuning notes:**
+- v1 plan: 8–12 meteors over ~3 s, blast radius ~34, damage ~26,
+  warning ~2.6 s before first impact.
+- *(playtest notes to be added after the harness run)*
+
+## 3. Med-kit crates — *contested healing*
+
+**What:** Some parachute drops (~1 in 3) are white med-kit crates that
+restore 35 HP on collection instead of ammo. Same parachute rules — shoot
+the chute and the kit smashes on impact.
+
+**Why:** crates are already contested map-control points; adding health to
+the drop table gives the losing player a comeback route and a reason for
+both players to break cover. Low frequency keeps it a refinement, not a
+dynamics change → default on.
+
+**Status / tuning notes:**
+- v1 plan: ~35% chance per spawn, +35 HP, green heal number on pickup;
+  the AI collects by touch (it does not path to crates yet).
+- *(playtest notes to be added after the harness run)*
+
+## 4. Headshots — *precision pays*
+
+**What:** A direct hit whose impact point lands in the head zone (top of
+the rotated body box) deals **1.4×** damage and shows a gold "HEADSHOT"
+number. Applies to any direct-contact hit; the sniper benefits most
+(65 → 91, still not a one-shot kill from full health).
+
+**Why:** pure skill depth with zero new content: it differentiates a
+carefully sighted sniper shot from a body graze and makes the laser-sight
+hold time a real aim-steadying decision. Blast splash is unaffected, so
+explosive spam gains nothing.
+
+**Status / tuning notes:**
+- v1 plan: head zone = upper portion of the body box, direct hits only.
+- *(playtest notes to be added after the harness run)*
