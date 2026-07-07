@@ -11,7 +11,7 @@ import {
     MAX_HEALTH, ROUNDS_TO_WIN, ROUND_START_DELAY,
     ROUND_TIME_LIMIT, SUDDEN_DEATH_DRAW_DELAY,
     AI_DIFFICULTY, RING_SIZES, DEFAULT_RING, SUN,
-    JETPACK, ATMOSPHERE,
+    JETPACK, ATMOSPHERE, HEADSHOT,
 } from './constants.js';
 import { dist, clamp, randRange, normaliseAngle } from './utils.js';
 import { InputManager } from './input.js';
@@ -458,10 +458,23 @@ export class Game {
 
                 if (isDirectHit || d < blastR) {
                     const falloff = isDirectHit ? 1 : 1 - (d / blastR);
-                    const dmg = exp.damage * falloff;
+                    let dmg = exp.damage * falloff;
+
+                    // Headshot: the impact point of a direct hit lands in
+                    // the head zone of the (rotated) body box
+                    let headshot = false;
+                    if (isDirectHit) {
+                        const f = p.frame();
+                        const b = (exp.x - p.x) * f.ux + (exp.y - p.y) * f.uy;
+                        if (b > p.halfH * HEADSHOT.ZONE) {
+                            headshot = true;
+                            dmg *= HEADSHOT.MULT;
+                        }
+                    }
+
                     p.takeDamage(dmg);
                     p.applyKnockback(exp.x, exp.y, exp.knockback, blastR);
-                    spawnDamageNumber(p.x, p.y, dmg);
+                    spawnDamageNumber(p.x, p.y, dmg, headshot);
                     playHit();
                     this.particles.emitHit(p.x, p.y);
                 }

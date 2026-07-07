@@ -25,7 +25,7 @@ main menu (`js/changelog.js` — keep the two in sync when adding entries).
 | 1 | Grapple hook | On (it is a tool, with skill + exposure costs) | ✅ Shipped |
 | 2 | Meteor storms | Menu toggle, default off | ✅ Shipped |
 | 3 | Med-kit crates | On (low frequency) | ✅ Shipped |
-| 4 | Headshots | On | Planned |
+| 4 | Headshots | On | ✅ Shipped |
 
 Considered and deferred: weapon upgrade trees and character classes (large
 scope, better after multiplayer prerequisites), lava flow simulation
@@ -125,6 +125,13 @@ carefully sighted sniper shot from a body graze and makes the laser-sight
 hold time a real aim-steadying decision. Blast splash is unaffected, so
 explosive spam gains nothing.
 
-**Status / tuning notes:**
-- v1 plan: head zone = upper portion of the body box, direct hits only.
-- *(playtest notes to be added after the harness run)*
+**Status / tuning notes:** ✅ Shipped
+- v1: a direct hit is a headshot when its impact point lies more than
+  25% of halfH outward of the body centre (the drawn head spans roughly
+  +2 to +16 of ±17, so the zone matches the sprite). Damage ×1.4, gold
+  oversized number with a HEADSHOT caption. All direct-contact hits
+  qualify — sniper, rockets, even a shovel to the head — but blast
+  splash never does. The AI aims at body centre, so the bonus rewards
+  human precision without silently buffing Hard difficulty.
+- Playtest (scripted harness): sniper to the head 100→9 hp (65 × 1.4 =
+  91), to the body 100→35 hp (65); gold HEADSHOT number renders.

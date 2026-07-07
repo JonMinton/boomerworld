@@ -355,6 +355,14 @@ export const ATMOSPHERE = Object.freeze({
     TICK_DMG:    4,     // hp per tick above the ceiling
 });
 
+// ── Headshots ───────────────────────────────────────────────────────
+// Direct hits whose impact point lands in the head zone (upper part of
+// the rotated body box) deal bonus damage. Blast splash is unaffected.
+export const HEADSHOT = Object.freeze({
+    MULT: 1.4,   // sniper 65 → 91: still not a one-shot from full health
+    ZONE: 0.25,  // impact offset above this fraction of halfH = headshot
+});
+
 // ── Meteor storms (menu toggle, default off) ───────────────────────
 export const METEORS = Object.freeze({
     INTERVAL_MIN: 25000,  // ms between storms (randomised in this band)

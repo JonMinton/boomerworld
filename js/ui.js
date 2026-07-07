@@ -18,13 +18,14 @@ import { isLowOrbit } from './gravity.js';
 
 let damageNumbers = [];
 
-export function spawnDamageNumber(x, y, amount) {
+export function spawnDamageNumber(x, y, amount, headshot = false) {
     damageNumbers.push({
         x, y,
         text: `-${Math.round(amount)}`,
-        rgb: [255, 80, 60],
-        life: 800,
-        maxLife: 800,
+        rgb: headshot ? [255, 210, 80] : [255, 80, 60],
+        headshot,
+        life: headshot ? 1000 : 800,
+        maxLife: headshot ? 1000 : 800,
     });
 }
 
@@ -46,7 +47,6 @@ function updateDamageNumbers(dt) {
 }
 
 function drawDamageNumbers(ctx, cam) {
-    ctx.font = 'bold 14px monospace';
     ctx.textAlign = 'center';
     for (const d of damageNumbers) {
         const alpha = clamp(d.life / d.maxLife, 0, 1);
@@ -54,7 +54,15 @@ function drawDamageNumbers(ctx, cam) {
         const rise = (1 - alpha) * 34;   // float upward in screen space
         const [r, g, b] = d.rgb || [255, 80, 60];
         ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
-        ctx.fillText(d.text, s.x, s.y - 24 - rise);
+        if (d.headshot) {
+            ctx.font = 'bold 16px monospace';
+            ctx.fillText(d.text, s.x, s.y - 24 - rise);
+            ctx.font = 'bold 8px monospace';
+            ctx.fillText('HEADSHOT', s.x, s.y - 38 - rise);
+        } else {
+            ctx.font = 'bold 14px monospace';
+            ctx.fillText(d.text, s.x, s.y - 24 - rise);
+        }
     }
 }
 
