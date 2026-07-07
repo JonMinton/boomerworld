@@ -48,6 +48,18 @@ Requires a browser with WebGL2 (any recent Chrome / Firefox / Safari).
   you grip it for a beat (a slow wall-slide); a fresh jump press launches you
   up and away. Chain taps to scale buildings: every tall obstacle now has two
   routes — through (dig) or over (clamber). The AI climbs too.
+- **Grapple hook** — F throws a hook at the cursor; if it bites terrain the
+  rope goes taut and you swing as a pendulum under radial gravity. Hold W to
+  reel in, press F again to release with your momentum. The third route past
+  any obstacle: through, over, or across. Blasts sever the line.
+- **Meteor storms (menu toggle)** — every so often a warned bombardment
+  craters the sector you're fighting in. Take cover, or dig.
+- **Med-kit crates** — some parachute drops heal +35 HP instead of carrying
+  ammo. Contested, and the chute can still be shot off.
+- **Headshots** — direct hits to the head deal 1.4× damage. A carefully
+  sighted sniper shot pays; blast splash never qualifies.
+- **What's New** — the main menu carries an abbreviated changelog; the full
+  design log with playtest notes is `FEATURES.md`.
 - **The core** — dig all the way through the crust and there's nothing to
   stand on. The glow at the centre is not friendly.
 
@@ -60,6 +72,7 @@ Requires a browser with WebGL2 (any recent Chrome / Firefox / Safari).
 | Mouse | Aim |
 | Click / hold | Fire / charge (grenade, cluster) / sight (sniper) |
 | E | Dig (low-orbit mode: press again to toggle Jetpack) |
+| F | Grapple hook: throw / release (hold W to reel in) |
 | 1–5 | Weapons (Rocket, Shotgun, Grenade, Sniper, Cluster) |
 | Q | Next weapon |
 | R | Restart round |

@@ -32,10 +32,13 @@ Needs WebGL2 (all modern browsers).
 | `js/player.js` | Centre-based body, physics in the local radial frame (tangential move/friction, radial gravity/jump), rotated-AABB terrain collision |
 | `js/weapons.js` | Projectiles under radial gravity (they can orbit!), hitscan sniper, melee dig, cluster/mines, tracers, muzzle-flash lights |
 | `js/ai.js` | Boomer's state machine, polar navigation + the design doc's low-light behaviours (dark aim penalty, muzzle reveal, laser dodge, shadow/light seeking) |
-| `js/pickups.js` | Parachute ammo crates descending radially |
+| `js/pickups.js` | Parachute crates descending radially: ammo + med-kits (35%, +35 HP); collection emits typed `events` drained by game.js |
+| `js/grapple.js` | Grapple hook (F): straight-flight hook, taut-rope pendulum constraint applied after player integration, reel-in on jump-held |
+| `js/meteors.js` | Meteor storms (menu toggle): warned sector bombardments feeding the standard explosion pipeline |
+| `js/changelog.js` | Abbreviated feature log for the menu's What's New panel — keep in sync with FEATURES.md |
 | `js/particles.js` | World-space particles under radial gravity |
 | `js/maps.js` | 4 ring themes (Grasslands, Desert, Urban Ring, Volcanic) generated in polar space; registers static lights |
-| `js/ui.js` | HUD, ring minimap, menus (map / difficulty / ring size / orbiting sun / low-orbit gravity), damage numbers, screen shake |
+| `js/ui.js` | HUD, ring minimap, menus (map / difficulty / ring size / three mode toggles / What's New), damage + heal + headshot numbers, screen shake |
 | `js/gravity.js` | Gravity model: constant-magnitude by default (no escape velocity); optional inverse-square falloff (low-orbit mode) via `gravityScale(r)`, used by every system that integrates gravity |
 
 Low-orbit mode extras: E toggles slot 0 Dig↔Jetpack (`player.jetpackMode`,
@@ -76,6 +79,13 @@ fly (future work: aerial behaviours + counter-play).
 - No build step or bundling
 
 ## Known quirks / open items
+
+- The AI does not use the grapple hook (like the jetpack: future work —
+  it would need swing planning and counter-play). Headshots deliberately
+  favour the human: the AI aims at body centre.
+- Feature programme log: `FEATURES.md` (rationale, prioritisation,
+  playtest records). New features get an entry there AND an abbreviated
+  one in `js/changelog.js` (What's New panel).
 
 - The AI aims with a locally-flat approximation (plus fixed outward arc
   compensation); at very long arc distances it under-leads. Good enough for
