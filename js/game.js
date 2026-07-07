@@ -368,6 +368,15 @@ export class Game {
         // ── Physics ─────────────────────────────────────────────────
         for (const p of this.players) {
             p.updatePhysics(dt, this.terrain);
+
+            // Scrape dust while wall-clinging (telegraphs the grip)
+            if (p.clinging && Math.random() < 0.35) {
+                const f = p.frame();
+                this.particles.emitTrail(
+                    p.x + f.tx * p.clingDir * p.halfW + f.ux * (Math.random() - 0.5) * 16,
+                    p.y + f.ty * p.clingDir * p.halfW + f.uy * (Math.random() - 0.5) * 16,
+                    [150, 140, 120]);
+            }
         }
         this.terrain.decayDigDamage(dt);
 

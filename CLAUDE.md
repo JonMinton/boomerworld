@@ -82,6 +82,9 @@ fly (future work: aerial behaviours + counter-play).
   ≤500 px engagements, which is where the state machine fights.
 - Hitscan sniper and its laser sight are straight world lines (light doesn't
   curve); projectiles do curve. Intentional.
+- Player movement integration is sub-stepped at ≤4 px per collision check
+  (do not revert to single-step: bunny-hop speeds phase through thin walls).
+  Clamber (wall-cling/wall-jump) state lives on Player; tuning in `CLAMBER`.
 - `boxCollides` samples the box perimeter at 1 px (do not coarsen it: the
   dig push guard relies on it to stop thin slivers being phased through).
   Player movement resolvers still sample every 4 px across the body — same

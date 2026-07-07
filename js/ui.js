@@ -611,7 +611,7 @@ export function drawMainMenu(ctx, sel, hover) {
     // Controls
     ctx.fillStyle = '#666';
     ctx.font = '12px monospace';
-    ctx.fillText('A/D: Run around the ring  |  Mouse: Aim  |  Click: Fire  |  W/Space: Jump', CANVAS_WIDTH / 2, 636);
+    ctx.fillText('A/D: Run around the ring  |  Mouse: Aim  |  Click: Fire  |  W/Space: Jump (tap at walls to clamber)', CANVAS_WIDTH / 2, 636);
     ctx.fillText('E: Dig  |  1-5: Weapons  |  Q: Next  |  Hold: Charge (Grenade/Cluster) / Sight (Sniper)', CANVAS_WIDTH / 2, 656);
     ctx.fillText('Fire in the dark and your muzzle flash gives you away...', CANVAS_WIDTH / 2, 682);
 

@@ -9,7 +9,7 @@
 import {
     PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_SPEED, JUMP_SPEED,
     MAX_HEALTH, GRAVITY, TERMINAL_VELOCITY, FRICTION, AIR_FRICTION,
-    WEAPON_LIST, DAMAGE_FLASH_DURATION, MAT, JETPACK,
+    WEAPON_LIST, DAMAGE_FLASH_DURATION, MAT, JETPACK, CLAMBER,
 } from './constants.js';
 import { clamp, shadeColour } from './utils.js';
 import { gravityScale, isLowOrbit } from './gravity.js';
@@ -59,6 +59,14 @@ export class Player {
         this.aimAngle  = 0;
         this.facingDir = 1;   // +1 = facing increasing theta (screen right)
 
+        // Clamber state (wall-cling + wall-jump)
+        this.clinging = false;
+        this.clingDir = 0;          // -1 wall towards -theta, +1 towards +theta
+        this.clingTimer = 0;
+        this.clingExhausted = false;
+        this._moveDirInput = 0;
+        this._prevJumpHeld = false;
+
         // Visual / misc
         this.damageFlashEnd = 0;
         this.surfaceSpeedMod = 1.0;
@@ -105,6 +113,11 @@ export class Player {
         this.thinAirTimer = 0;
         this.damageFlashEnd = 0;
         this.onGround = false;
+        this.clinging = false;
+        this.clingDir = 0;
+        this.clingTimer = 0;
+        this.clingExhausted = false;
+        this._prevJumpHeld = false;
         this._initAmmo();
         this.aimAngle = Math.atan2(this.x, -this.y); // face +theta initially
         this.facingDir = 1;
@@ -201,6 +214,7 @@ export class Player {
     applyInput(moveDir, jump) {
         if (this.dead) return;
         const { ux, uy, tx, ty } = this.frame();
+        this._moveDirInput = moveDir;
 
         if (moveDir !== 0) {
             const a = moveDir * PLAYER_SPEED * 0.4 * this.surfaceSpeedMod;
@@ -209,12 +223,23 @@ export class Player {
             this.facingDir = moveDir;
         }
 
+        // Jump (held key keeps bunny-hopping from the ground; wall-jumps
+        // need a fresh press so clambering is a deliberate rhythm)
+        const jumpPressed = jump && !this._prevJumpHeld;
         if (jump && this.onGround) {
             this.vx += ux * JUMP_SPEED;
             this.vy += uy * JUMP_SPEED;
             this.onGround = false;
             playJump();
+        } else if (jumpPressed && this.clinging) {
+            // Wall-jump: outward and away from the gripped face
+            this.vx = ux * JUMP_SPEED - tx * this.clingDir * CLAMBER.JUMP_PUSH;
+            this.vy = uy * JUMP_SPEED - ty * this.clingDir * CLAMBER.JUMP_PUSH;
+            this.clinging = false;
+            this.clingExhausted = false;
+            playJump();
         }
+        this._prevJumpHeld = jump;
     }
 
     /**
@@ -237,6 +262,13 @@ export class Player {
         let vTan = this.vx * tx + this.vy * ty;
         let vRad = clamp(this.vx * ux + this.vy * uy, -TERMINAL_VELOCITY, TERMINAL_VELOCITY);
 
+        // Clamber: catch/hold/release the wall, then wall friction slows
+        // the inward slide while the grip window lasts
+        this._updateCling(dt, terrain, vRad);
+        if (this.clinging && vRad < -CLAMBER.SLIDE_SPEED) {
+            vRad = -CLAMBER.SLIDE_SPEED;
+        }
+
         // Surface material effects (sample just below the feet)
         const surfaceMat = this.onGround
             ? terrain.getMatWorld(this.x - ux * (this.halfH + 1), this.y - uy * (this.halfH + 1))
@@ -258,19 +290,33 @@ export class Player {
             vTan *= AIR_FRICTION;
         }
 
-        // Tangential movement + collision
-        const dTan = vTan * dtF;
-        this.x += tx * dTan;
-        this.y += ty * dTan;
-        if (this._resolveTangential(terrain, Math.sign(dTan))) {
-            vTan = 0;
+        // Tangential movement + collision, in ≤4px sub-steps — high
+        // bunny-hop speeds must not phase through thin walls
+        let dT = vTan * dtF;
+        while (Math.abs(dT) > 0.0001) {
+            const step = clamp(dT, -4, 4);
+            ({ ux, uy, tx, ty } = this.frame());
+            this.x += tx * step;
+            this.y += ty * step;
+            dT -= step;
+            if (this._resolveTangential(terrain, Math.sign(step))) {
+                vTan = 0;
+                break;
+            }
         }
 
-        // Refresh frame (angle changed slightly) then radial movement
-        ({ ux, uy, tx, ty } = this.frame());
-        this.x += ux * vRad * dtF;
-        this.y += uy * vRad * dtF;
-        vRad = this._resolveRadial(terrain, vRad);
+        // Radial movement, likewise sub-stepped (always resolve at least
+        // once so standing contact keeps onGround up to date)
+        let dR = vRad * dtF;
+        do {
+            const step = clamp(dR, -4, 4);
+            ({ ux, uy, tx, ty } = this.frame());
+            this.x += ux * step;
+            this.y += uy * step;
+            dR -= step;
+            const res = this._resolveRadial(terrain, vRad);
+            if (res !== vRad) { vRad = res; break; }      // landed / bonked
+        } while (Math.abs(dR) > 0.0001);
 
         // Recompose velocity in the final frame
         ({ ux, uy, tx, ty } = this.frame());
@@ -283,6 +329,63 @@ export class Player {
         }
 
         this._checkLava(terrain);
+    }
+
+    /**
+     * Clamber state machine. Airborne + falling + pressing into a
+     * near-vertical face → grip for CLAMBER.GRIP_TIME. When the grip
+     * expires the player slides off and cannot re-catch until contact
+     * with the wall is broken (or they wall-jump).
+     */
+    _updateCling(dt, terrain, vRad) {
+        if (this.onGround) {
+            this.clinging = false;
+            this.clingExhausted = false;
+            return;
+        }
+        const dir = this._moveDirInput;
+
+        if (this.clinging) {
+            this.clingTimer -= dt;
+            const holding = dir === this.clingDir && this._wallContact(terrain, this.clingDir);
+            if (!holding) {
+                this.clinging = false;
+                this.clingExhausted = false;   // left the wall — may re-catch
+            } else if (this.clingTimer <= 0) {
+                this.clinging = false;
+                this.clingExhausted = true;    // grip spent — slide off
+            }
+            return;
+        }
+
+        if (this.clingExhausted) {
+            if (dir !== this.clingDir || !this._wallContact(terrain, this.clingDir)) {
+                this.clingExhausted = false;
+            }
+            return;
+        }
+
+        if (dir !== 0 && vRad <= 0 && this._wallContact(terrain, dir)) {
+            this.clinging = true;
+            this.clingDir = dir;
+            this.clingTimer = CLAMBER.GRIP_TIME;
+        }
+    }
+
+    /**
+     * Is there a near-vertical face against the player's tangential side?
+     * Requires 2 of 3 body-height samples solid so low steps and gentle
+     * slopes don't count as walls.
+     */
+    _wallContact(terrain, dir) {
+        const { ux, uy, tx, ty } = this.frame();
+        const ex = this.x + tx * dir * (this.halfW + 1);
+        const ey = this.y + ty * dir * (this.halfW + 1);
+        let hits = 0;
+        if (terrain.isSolidWorld(ex + ux * (this.halfH - 4), ey + uy * (this.halfH - 4))) hits++;
+        if (terrain.isSolidWorld(ex, ey)) hits++;
+        if (terrain.isSolidWorld(ex - ux * (this.halfH - 6), ey - uy * (this.halfH - 6))) hits++;
+        return hits >= 2;
     }
 
     /** Push back out of terrain along the tangent. Returns true if we hit. */
@@ -381,6 +484,8 @@ export class Player {
         this.vx += (dx / d) * force * falloff + ux * 2;
         this.vy += (dy / d) * force * falloff + uy * 2;
         this.onGround = false;
+        this.clinging = false;               // blasts break your grip
+        this.clingExhausted = false;
     }
 
     /** Aim towards a world point. */

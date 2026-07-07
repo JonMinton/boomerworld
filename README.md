@@ -44,6 +44,10 @@ Requires a browser with WebGL2 (any recent Chrome / Firefox / Safari).
 - **Light-aware AI** — the bot aims worse at targets in shadow, reacts slower,
   spots your muzzle flash, dodges laser sights, and (on Hard) deliberately
   fights from the dark.
+- **Clamber** — jump onto a near-vertical face while pressing towards it and
+  you grip it for a beat (a slow wall-slide); a fresh jump press launches you
+  up and away. Chain taps to scale buildings: every tall obstacle now has two
+  routes — through (dig) or over (clamber). The AI climbs too.
 - **The core** — dig all the way through the crust and there's nothing to
   stand on. The glow at the centre is not friendly.
 
@@ -52,7 +56,7 @@ Requires a browser with WebGL2 (any recent Chrome / Firefox / Safari).
 | Input | Action |
 |---|---|
 | A / D or ←/→ | Run around the ring |
-| W / ↑ / Space | Jump (radially outward) |
+| W / ↑ / Space | Jump (radially outward); tap while gripping a wall to clamber |
 | Mouse | Aim |
 | Click / hold | Fire / charge (grenade, cluster) / sight (sniper) |
 | E | Dig (low-orbit mode: press again to toggle Jetpack) |
