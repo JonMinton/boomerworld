@@ -23,7 +23,7 @@ main menu (`js/changelog.js` — keep the two in sync when adding entries).
 | # | Feature | Default? | Status |
 |---|---|---|---|
 | 1 | Grapple hook | On (it is a tool, with skill + exposure costs) | ✅ Shipped |
-| 2 | Meteor storms | Menu toggle, default off | Planned |
+| 2 | Meteor storms | Menu toggle, default off | ✅ Shipped |
 | 3 | Med-kit crates | On (low frequency) | Planned |
 | 4 | Headshots | On | Planned |
 
@@ -80,10 +80,17 @@ the map over long rounds, and creates forced-movement moments the AI's
 dodge logic can already respond to. It rewrites match dynamics wholesale,
 so it is a toggle, default off (principle 3).
 
-**Status / tuning notes:**
-- v1 plan: 8–12 meteors over ~3 s, blast radius ~34, damage ~26,
-  warning ~2.6 s before first impact.
-- *(playtest notes to be added after the harness run)*
+**Status / tuning notes:** ✅ Shipped
+- v1: storms every 25–45 s, 8–12 rocks staggered over 3.2 s across an
+  ±420 px arc sector biased to a random living player, warning banner
+  2.6 s ahead, blast radius 34, damage 26, terminal velocity 16 px/frame,
+  4 px ray-stepped collision (rocks cannot skip thin roofs). Impacts feed
+  the standard explosion pipeline, so they also shred crate parachutes.
+- Playtest (scripted harness): full lifecycle verified — warning shows
+  and clears, 9 rocks spawned (max 6 airborne), sector surface eroded by
+  ~15 px on average across 1000 px of arc, storm ended and rescheduled
+  within the 25–45 s band; a forced direct hit dealt the full 26 damage.
+  Visuals: glowing halos + trails read clearly against the night sky.
 
 ## 3. Med-kit crates — *contested healing*
 

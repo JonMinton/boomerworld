@@ -651,12 +651,15 @@ export function drawMainMenu(ctx, sel, hover, showNews = false) {
         ctx.fillText(blurb, cbX + cbS + 10, togY + 32);
         ctx.textAlign = 'center';
     };
-    const sunX  = CANVAS_WIDTH / 2 - togW - 10;
-    const gravX = CANVAS_WIDTH / 2 + 10;
+    const sunX    = CANVAS_WIDTH / 2 - togW * 1.5 - 14;
+    const gravX   = CANVAS_WIDTH / 2 - togW / 2;
+    const meteorX = CANVAS_WIDTH / 2 + togW / 2 + 14;
     drawToggle(sunX, sel.orbitSun, hover.sun,
         'Orbiting Sun', 'day and night shift mid-match');
     drawToggle(gravX, sel.lowOrbit, hover.grav,
         'Low-Orbit Gravity', 'gravity fades aloft · E toggles dig/jetpack');
+    drawToggle(meteorX, sel.meteors, hover.meteor,
+        'Meteor Storms', 'the sky falls in — take cover or dig');
 
     // ── Start button ──
     const startX = CANVAS_WIDTH / 2 - 100;
@@ -707,8 +710,9 @@ export function drawMainMenu(ctx, sel, hover, showNews = false) {
         ringRegions: ringKeys.map((key, i) => ({
             x: ringStartX + i * 150, y: ringY, w: 135, h: 44, key,
         })),
-        sunRegion:  { x: sunX,  y: togY, w: togW, h: togH },
-        gravRegion: { x: gravX, y: togY, w: togW, h: togH },
+        sunRegion:    { x: sunX,    y: togY, w: togW, h: togH },
+        gravRegion:   { x: gravX,   y: togY, w: togW, h: togH },
+        meteorRegion: { x: meteorX, y: togY, w: togW, h: togH },
         startRegion: { x: startX, y: startY, w: startW, h: startH },
     };
 }

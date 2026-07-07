@@ -21,6 +21,7 @@ import { Camera } from './camera.js';
 import { LightSystem } from './lights.js';
 import { ParticleSystem } from './particles.js';
 import { WeaponSystem } from './weapons.js';
+import { MeteorSystem } from './meteors.js';
 import { Player } from './player.js';
 import { AIController } from './ai.js';
 import { PickupSystem } from './pickups.js';
@@ -63,6 +64,7 @@ export class Game {
         this.camera  = new Camera(this.terrain.ringR);
         this.weapons = new WeaponSystem(this.terrain, this.particles, this.lights);
         this.pickups = new PickupSystem(this.terrain);
+        this.meteors = new MeteorSystem(this.terrain, this.particles, this.lights, this.weapons);
 
         // Players
         this.players = [
@@ -89,6 +91,7 @@ export class Game {
             ring: DEFAULT_RING,
             orbitSun: false,
             lowOrbit: false,
+            meteors: false,
         };
         this.menuHover = {};
         this.menuRegions = null;
@@ -143,7 +146,7 @@ export class Game {
             const my = this.input.mouseY;
             const inside = (r) => r && mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h;
             this.menuHover = { map: null, diff: null, ring: null, sun: false, grav: false,
-                start: false, news: false, newsClose: false };
+                meteor: false, start: false, news: false, newsClose: false };
 
             // While the What's New panel is open it swallows all clicks
             if (this.showChangelog) {
@@ -201,6 +204,13 @@ export class Game {
                 this.menuHover.grav = true;
                 if (this.input.mouseJustPressed) {
                     this.sel.lowOrbit = !this.sel.lowOrbit;
+                    resumeAudio();
+                }
+            }
+            if (inside(this.menuRegions.meteorRegion)) {
+                this.menuHover.meteor = true;
+                if (this.input.mouseJustPressed) {
+                    this.sel.meteors = !this.sel.meteors;
                     resumeAudio();
                 }
             }
@@ -436,6 +446,7 @@ export class Game {
         // Lights first: clears per-frame lights that weapons re-add below.
         this.lights.update(dt);
         this.weapons.update(dt, this.players);
+        this.meteors.update(dt, this.players);
 
         // Process explosions → damage + knockback
         for (const exp of this.weapons.pendingExplosions) {
@@ -632,6 +643,9 @@ export class Game {
         // Projectiles
         this.weapons.draw(ctx, this.camera);
 
+        // Meteors
+        this.meteors.draw(ctx, this.camera);
+
         // Particles
         this.particles.draw(ctx, this.camera);
 
@@ -646,6 +660,15 @@ export class Game {
 
         // Thin-air warning (low-orbit mode)
         this._drawAtmosphereWarning(ctx, now);
+
+        // Incoming-storm warning (meteors mode)
+        if (this.meteors.warning) {
+            const pulse = 0.5 + 0.5 * Math.abs(Math.sin(now * 0.009));
+            ctx.fillStyle = `rgba(255,120,40,${pulse})`;
+            ctx.font = 'bold 24px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚠ METEOR STORM INBOUND ⚠', CANVAS_WIDTH / 2, 120);
+        }
 
         // State overlays
         if (this.state === STATE.COUNTDOWN) {
@@ -752,6 +775,8 @@ export class Game {
         this.camera  = new Camera(this.terrain.ringR);
         this.weapons.terrain = this.terrain;
         this.pickups.terrain = this.terrain;
+        this.meteors.terrain = this.terrain;
+        this.meteors.enabled = this.sel.meteors;
         this.ai.terrain = this.terrain;
         this.renderer.attachTerrain(this.terrain);
 
@@ -784,6 +809,7 @@ export class Game {
         this.weapons.clear();
         this.particles.clear();
         this.pickups.clear();
+        this.meteors.clear();
         clearDamageNumbers();
         this.roundWinner = null;
 

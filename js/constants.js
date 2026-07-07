@@ -355,6 +355,24 @@ export const ATMOSPHERE = Object.freeze({
     TICK_DMG:    4,     // hp per tick above the ceiling
 });
 
+// ── Meteor storms (menu toggle, default off) ───────────────────────
+export const METEORS = Object.freeze({
+    INTERVAL_MIN: 25000,  // ms between storms (randomised in this band)
+    INTERVAL_MAX: 45000,
+    WARNING_MS:   2600,   // banner lead time before the first rock
+    COUNT_MIN:    8,
+    COUNT_MAX:    12,
+    SPREAD_ARC:   420,    // arc px half-width of the bombarded sector
+    SPAWN_ALT:    700,    // spawn height above the local surface
+    SPEED_MIN:    7,      // initial inward speed (px/frame)
+    SPEED_MAX:    11,
+    TERMINAL_VEL: 16,     // gravity accelerates them to at most this
+    TANGENT_JITTER: 2.5,  // sideways velocity component
+    BLAST_RADIUS: 34,
+    DAMAGE:       26,
+    STAGGER_MS:   3200,   // impacts spread over this window
+});
+
 // ── Dig damage decay ───────────────────────────────────────────────
 export const DIG_DAMAGE_DECAY = 0.3;  // damage units per second
 

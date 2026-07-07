@@ -10,6 +10,12 @@
 export const CHANGELOG = [
     {
         date:  'Jul 2026',
+        tag:   'toggle',
+        title: 'Meteor storms',
+        blurb: 'Optional: warned meteor showers crater the ring mid-round. Off by default.',
+    },
+    {
+        date:  'Jul 2026',
         tag:   'new',
         title: 'Grapple hook',
         blurb: 'F throws a hook; swing under radial gravity, hold W to reel in, F lets go.',
