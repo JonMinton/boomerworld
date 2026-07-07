@@ -13,6 +13,7 @@ import {
 } from './constants.js';
 import { clamp, shadeColour } from './utils.js';
 import { gravityScale, isLowOrbit } from './gravity.js';
+import { Grapple } from './grapple.js';
 import { playJump, playSwitch } from './audio.js';
 
 export class Player {
@@ -58,6 +59,9 @@ export class Player {
         // Aiming (world angle)
         this.aimAngle  = 0;
         this.facingDir = 1;   // +1 = facing increasing theta (screen right)
+
+        // Grapple hook (human-fired via F; the AI does not grapple yet)
+        this.grapple = new Grapple();
 
         // Clamber state (wall-cling + wall-jump)
         this.clinging = false;
@@ -113,6 +117,7 @@ export class Player {
         this.thinAirTimer = 0;
         this.damageFlashEnd = 0;
         this.onGround = false;
+        this.grapple.release();
         this.clinging = false;
         this.clingDir = 0;
         this.clingTimer = 0;
@@ -486,6 +491,7 @@ export class Player {
         this.onGround = false;
         this.clinging = false;               // blasts break your grip
         this.clingExhausted = false;
+        this.grapple.release();              // ...and sever your rope
     }
 
     /** Aim towards a world point. */

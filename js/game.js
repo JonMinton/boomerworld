@@ -382,12 +382,25 @@ export class Game {
         if (this.input.wasPressed('e')) switchWeapon(0);
         if (this.input.wasPressed('q')) { human.charging = false; human.sighting = false; human.nextWeapon(); }
 
+        // Grapple hook: F throws towards the cursor / releases
+        if (this.input.wasPressed('f') && !human.dead) {
+            if (human.grapple.state !== 'idle') {
+                human.grapple.release();
+            } else {
+                const m = human.getMuzzle();
+                human.grapple.fire(m.x, m.y, human.aimAngle);
+            }
+        }
+
         // ── AI ──────────────────────────────────────────────────────
         this.ai.update(dt, now);
 
         // ── Physics ─────────────────────────────────────────────────
         for (const p of this.players) {
             p.updatePhysics(dt, this.terrain);
+
+            // Rope constraint after integration (reel-in = jump held)
+            p.grapple.update(dt, this.terrain, p, p._prevJumpHeld);
 
             // Scrape dust while wall-clinging (telegraphs the grip)
             if (p.clinging && Math.random() < 0.35) {
@@ -599,6 +612,11 @@ export class Game {
             if (p.sighting && !p.dead) {
                 this._drawLaserSight(ctx, p, now);
             }
+        }
+
+        // Grapple ropes (behind their owners)
+        for (const p of this.players) {
+            if (!p.dead) p.grapple.draw(ctx, this.camera, p);
         }
 
         // Players, tinted by local light

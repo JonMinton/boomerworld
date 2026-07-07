@@ -11,6 +11,12 @@ export const CHANGELOG = [
     {
         date:  'Jul 2026',
         tag:   'new',
+        title: 'Grapple hook',
+        blurb: 'F throws a hook; swing under radial gravity, hold W to reel in, F lets go.',
+    },
+    {
+        date:  'Jul 2026',
+        tag:   'new',
         title: 'Clamber',
         blurb: 'Jump at a wall to grip it for a beat; tap jump again to scale buildings.',
     },

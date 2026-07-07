@@ -71,6 +71,16 @@ export const CLAMBER = Object.freeze({
     JUMP_PUSH:   3.5,  // tangential push-off on a wall-jump (px/frame)
 });
 
+// ── Grapple hook (F key) ────────────────────────────────────────────
+// A pendulum under radial gravity: the third traversal route.
+export const GRAPPLE = Object.freeze({
+    MAX_RANGE:  560,    // rope length budget — hooks that don't bite fizzle
+    HOOK_SPEED: 26,     // px/frame hook flight speed (straight line)
+    REEL_SPEED: 2.4,    // px/frame reel-in while holding jump
+    MIN_LEN:    40,     // cannot reel closer to the anchor than this
+    SWING_DAMP: 0.995,  // energy bleed per constrained frame (taut only)
+});
+
 // ── Material types (terrain) ────────────────────────────────────────
 export const MAT = Object.freeze({
     AIR:   0,
