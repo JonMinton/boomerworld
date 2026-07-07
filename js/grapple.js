@@ -107,8 +107,6 @@ export class Grapple {
                 player.vx -= along * ux;
                 player.vy -= along * uy;
             }
-            player.vx *= GRAPPLE.SWING_DAMP;
-            player.vy *= GRAPPLE.SWING_DAMP;
         }
     }
 

@@ -78,7 +78,10 @@ export const GRAPPLE = Object.freeze({
     HOOK_SPEED: 26,     // px/frame hook flight speed (straight line)
     REEL_SPEED: 2.4,    // px/frame reel-in while holding jump
     MIN_LEN:    40,     // cannot reel closer to the anchor than this
-    SWING_DAMP: 0.995,  // energy bleed per constrained frame (taut only)
+    // Tangential drag while roped. Ordinary AIR_FRICTION (0.98) bleeds ~90%
+    // of swing speed per pendulum period — swings died before completing an
+    // arc. The rope carries you: swings must keep their energy.
+    SWING_AIR_FRICTION: 0.998,
 });
 
 // ── Material types (terrain) ────────────────────────────────────────

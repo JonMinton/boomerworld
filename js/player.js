@@ -9,7 +9,7 @@
 import {
     PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_SPEED, JUMP_SPEED,
     MAX_HEALTH, GRAVITY, TERMINAL_VELOCITY, FRICTION, AIR_FRICTION,
-    WEAPON_LIST, DAMAGE_FLASH_DURATION, MAT, JETPACK, CLAMBER,
+    WEAPON_LIST, DAMAGE_FLASH_DURATION, MAT, JETPACK, CLAMBER, GRAPPLE,
 } from './constants.js';
 import { clamp, shadeColour } from './utils.js';
 import { gravityScale, isLowOrbit } from './gravity.js';
@@ -288,9 +288,11 @@ export class Player {
             frictionMod = 0.4;
         }
 
-        // Friction
+        // Friction (a taut rope carries you — swings keep their energy)
         if (this.onGround) {
             vTan *= Math.pow(FRICTION, frictionMod);
+        } else if (this.grapple.state === 'anchored') {
+            vTan *= GRAPPLE.SWING_AIR_FRICTION;
         } else {
             vTan *= AIR_FRICTION;
         }

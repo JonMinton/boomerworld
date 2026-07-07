@@ -22,7 +22,7 @@ main menu (`js/changelog.js` — keep the two in sync when adding entries).
 
 | # | Feature | Default? | Status |
 |---|---|---|---|
-| 1 | Grapple hook | On (it is a tool, with skill + exposure costs) | Planned |
+| 1 | Grapple hook | On (it is a tool, with skill + exposure costs) | ✅ Shipped |
 | 2 | Meteor storms | Menu toggle, default off | Planned |
 | 3 | Med-kit crates | On (low frequency) | Planned |
 | 4 | Headshots | On | Planned |
@@ -51,11 +51,21 @@ through, clamber over, or hook the roof and swing past. Costs that keep it
 honest: you are airborne and exposed the whole time, the rope needs a
 terrain anchor (no rope in open space), and blasts sever your line.
 
-**Status / tuning notes:**
-- v1 plan: hook range ~560, straight flight, reel ~2.2 px/frame,
-  explosions sever the line; AI does not grapple in v1 (future work, like
-  the jetpack).
-- *(playtest notes to be added after the harness run)*
+**Status / tuning notes:** ✅ Shipped (`92748e5` + tuning revision)
+- v1: hook range 560, flight 26 px/frame raycast in ≤4 px steps, reel
+  2.4 px/frame down to a 40 px minimum, F releases, knockback severs,
+  destroyed anchor terrain drops the hook. The taut-rope projection is
+  skipped when it would embed the body in terrain (velocity is cut
+  instead), so swings cannot phase into walls. AI does not grapple in v1
+  (future work, like the jetpack).
+- Playtest (scripted harness): anchor bite, 560 px fizzle, reel 100→40,
+  F-release momentum carry and knockback sever all verified; rope
+  stretched 0.00 px across 240 constrained frames.
+- Revision after playtest: generic air friction (0.98/frame) bled ~90% of
+  swing speed per pendulum period — swings died mid-arc. While roped,
+  tangential drag is now 0.998 (`GRAPPLE.SWING_AIR_FRICTION`); measured
+  amplitude retention rose to 76% per period (70 px → 53 px), so a swing
+  survives long enough to pump with A/D and release ballistically.
 
 ## 2. Meteor storms — *the sky is a weapon* (menu toggle)
 
