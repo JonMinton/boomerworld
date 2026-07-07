@@ -392,6 +392,8 @@ export const CRATE = Object.freeze({
     INITIAL_CRATES:   2,
     MIN_PLAYER_ARC:   180,    // min arc px from any player when spawning
     LAND_DESTROY_VEL: 4,
+    MEDKIT_CHANCE:    0.35,   // share of drops that are med-kits, not ammo
+    MEDKIT_HEAL:      35,     // hp restored on collection (capped at max)
 });
 
 // ── Round / scoring ─────────────────────────────────────────────────

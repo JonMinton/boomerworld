@@ -10,6 +10,12 @@
 export const CHANGELOG = [
     {
         date:  'Jul 2026',
+        tag:   'new',
+        title: 'Med-kit crates',
+        blurb: 'Some parachute drops now heal +35 HP. The chute can still be shot off.',
+    },
+    {
+        date:  'Jul 2026',
         tag:   'toggle',
         title: 'Meteor storms',
         blurb: 'Optional: warned meteor showers crater the ring mid-round. Off by default.',

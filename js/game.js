@@ -29,7 +29,7 @@ import { MAP_DEFS, generateMap, findSpawn } from './maps.js';
 import {
     drawHUD, drawMainMenu, drawRoundOver, drawMatchOver,
     drawCountdown, drawTimesUp, drawChargeIndicator,
-    spawnDamageNumber, clearDamageNumbers,
+    spawnDamageNumber, spawnHealNumber, clearDamageNumbers,
     triggerScreenShake, getScreenShake, updateScreenShake,
 } from './ui.js';
 import { resumeAudio, playHit, playVictory, playPickup } from './audio.js';
@@ -473,11 +473,14 @@ export class Game {
         this.weapons.pendingExplosions.length = 0;
 
         // ── Pickups ─────────────────────────────────────────────────
-        const cratesBefore = this.pickups.crates.length;
         this.pickups.update(dt, this.players);
-        if (this.pickups.crates.length < cratesBefore) {
+        for (const ev of this.pickups.events) {
             playPickup();
+            if (ev.kind === 'medkit' && ev.amount > 0) {
+                spawnHealNumber(ev.x, ev.y, ev.amount);
+            }
         }
+        this.pickups.events.length = 0;
 
         // ── Particles / camera / sun ────────────────────────────────
         this.particles.update(dt);

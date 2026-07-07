@@ -22,8 +22,19 @@ export function spawnDamageNumber(x, y, amount) {
     damageNumbers.push({
         x, y,
         text: `-${Math.round(amount)}`,
+        rgb: [255, 80, 60],
         life: 800,
         maxLife: 800,
+    });
+}
+
+export function spawnHealNumber(x, y, amount) {
+    damageNumbers.push({
+        x, y,
+        text: `+${Math.round(amount)}`,
+        rgb: [90, 230, 110],
+        life: 900,
+        maxLife: 900,
     });
 }
 
@@ -41,7 +52,8 @@ function drawDamageNumbers(ctx, cam) {
         const alpha = clamp(d.life / d.maxLife, 0, 1);
         const s = cam.worldToScreen(d.x, d.y);
         const rise = (1 - alpha) * 34;   // float upward in screen space
-        ctx.fillStyle = `rgba(255,80,60,${alpha})`;
+        const [r, g, b] = d.rgb || [255, 80, 60];
+        ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
         ctx.fillText(d.text, s.x, s.y - 24 - rise);
     }
 }
@@ -414,10 +426,10 @@ function _drawMinimap(ctx, terrain, players, pickups, lights, cam) {
     ctx.arc(camX, camY, 1.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Crates
-    ctx.fillStyle = '#ffd75e';
+    // Crates (ammo gold, med-kits green)
     for (const c of pickups.crates) {
         if (c.collected || c.destroyed) continue;
+        ctx.fillStyle = c.kind === 'medkit' ? '#7dff8e' : '#ffd75e';
         ctx.fillRect(cx + c.x * k - 1, cy + c.y * k - 1, 2.5, 2.5);
     }
 

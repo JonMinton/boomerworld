@@ -5,13 +5,14 @@
  * Collecting a crate refills the finite weapon with the lowest ammo.
  */
 
-import { CRATE, WEAPON_LIST } from './constants.js';
+import { CRATE, WEAPON_LIST, MAX_HEALTH } from './constants.js';
 import { randRange, normaliseAngle, thetaOf, radiusOf, polarToWorld, shadeColour } from './utils.js';
 import { gravityScale } from './gravity.js';
 
-function createCrate(x, y) {
+function createCrate(x, y, kind) {
     return {
         x, y,
+        kind,                 // 'ammo' | 'medkit'
         vRad:         0,      // radial velocity (negative = inward/falling)
         hasParachute: true,
         parachuteHp:  CRATE.PARACHUTE_HP,
@@ -27,11 +28,14 @@ export class PickupSystem {
         this.terrain = terrain;
         this.crates = [];
         this.spawnTimer = CRATE.SPAWN_INTERVAL;
+        /** Collection events since last drain: {kind, x, y, playerIndex, amount} */
+        this.events = [];
     }
 
     clear() {
         this.crates = [];
         this.spawnTimer = CRATE.SPAWN_INTERVAL;
+        this.events.length = 0;
     }
 
     /** Spawn a crate at a random angle, away from players. */
@@ -49,7 +53,8 @@ export class PickupSystem {
 
         const r = this.terrain.surfaceRAt(theta) + CRATE.SPAWN_ALTITUDE;
         const p = polarToWorld(theta, r);
-        this.crates.push(createCrate(p.x, p.y));
+        const kind = Math.random() < CRATE.MEDKIT_CHANCE ? 'medkit' : 'ammo';
+        this.crates.push(createCrate(p.x, p.y, kind));
     }
 
     spawnInitial(players) {
@@ -157,9 +162,19 @@ export class PickupSystem {
         }
     }
 
-    /** Refill the finite weapon with the lowest ammo proportion. */
+    /** Med-kits heal; ammo crates refill the weapon with the lowest ammo. */
     _collectCrate(crate, player) {
         crate.collected = true;
+
+        if (crate.kind === 'medkit') {
+            const healed = Math.min(CRATE.MEDKIT_HEAL, MAX_HEALTH - player.health);
+            player.health += healed;
+            this.events.push({ kind: 'medkit', x: crate.x, y: crate.y,
+                playerIndex: player.index, amount: healed });
+            return;
+        }
+        this.events.push({ kind: 'ammo', x: crate.x, y: crate.y,
+            playerIndex: player.index, amount: 0 });
 
         let bestIdx = -1;
         let bestFrac = Infinity;
@@ -254,25 +269,37 @@ export class PickupSystem {
             // Bobble when landed
             const bobble = c.landed ? Math.sin(c.age * 0.003) * 0.5 : 0;
 
-            ctx.fillStyle = shadeColour('#8B6914', mul);
-            ctx.fillRect(-halfW, -halfH + bobble, CRATE.WIDTH, CRATE.HEIGHT);
+            if (c.kind === 'medkit') {
+                // White box with a red cross
+                ctx.fillStyle = shadeColour('#e8e8e2', mul);
+                ctx.fillRect(-halfW, -halfH + bobble, CRATE.WIDTH, CRATE.HEIGHT);
+                ctx.strokeStyle = shadeColour('#b8b8b0', mul);
+                ctx.lineWidth = 1;
+                ctx.strokeRect(-halfW, -halfH + bobble, CRATE.WIDTH, CRATE.HEIGHT);
+                ctx.fillStyle = shadeColour('#d03030', mul);
+                ctx.fillRect(-1.5, -halfH + bobble + 2, 3, CRATE.HEIGHT - 4);
+                ctx.fillRect(-halfW + 3, bobble - 1.5, CRATE.WIDTH - 6, 3);
+            } else {
+                ctx.fillStyle = shadeColour('#8B6914', mul);
+                ctx.fillRect(-halfW, -halfH + bobble, CRATE.WIDTH, CRATE.HEIGHT);
 
-            ctx.fillStyle = shadeColour('#A67C1A', mul);
-            ctx.fillRect(-halfW + 1, -halfH + bobble + 1, CRATE.WIDTH - 2, 3);
+                ctx.fillStyle = shadeColour('#A67C1A', mul);
+                ctx.fillRect(-halfW + 1, -halfH + bobble + 1, CRATE.WIDTH - 2, 3);
 
-            ctx.strokeStyle = shadeColour('#6B4F10', mul);
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(-halfW, -halfH + bobble);
-            ctx.lineTo(halfW, halfH + bobble);
-            ctx.moveTo(halfW, -halfH + bobble);
-            ctx.lineTo(-halfW, halfH + bobble);
-            ctx.stroke();
+                ctx.strokeStyle = shadeColour('#6B4F10', mul);
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(-halfW, -halfH + bobble);
+                ctx.lineTo(halfW, halfH + bobble);
+                ctx.moveTo(halfW, -halfH + bobble);
+                ctx.lineTo(-halfW, halfH + bobble);
+                ctx.stroke();
 
-            ctx.fillStyle = shadeColour('#ffffff', mul);
-            ctx.font = 'bold 8px monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText('A', 0, halfH + bobble - 3);
+                ctx.fillStyle = shadeColour('#ffffff', mul);
+                ctx.font = 'bold 8px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('A', 0, halfH + bobble - 3);
+            }
 
             ctx.restore();
         }

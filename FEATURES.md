@@ -24,7 +24,7 @@ main menu (`js/changelog.js` — keep the two in sync when adding entries).
 |---|---|---|---|
 | 1 | Grapple hook | On (it is a tool, with skill + exposure costs) | ✅ Shipped |
 | 2 | Meteor storms | Menu toggle, default off | ✅ Shipped |
-| 3 | Med-kit crates | On (low frequency) | Planned |
+| 3 | Med-kit crates | On (low frequency) | ✅ Shipped |
 | 4 | Headshots | On | Planned |
 
 Considered and deferred: weapon upgrade trees and character classes (large
@@ -103,10 +103,15 @@ the drop table gives the losing player a comeback route and a reason for
 both players to break cover. Low frequency keeps it a refinement, not a
 dynamics change → default on.
 
-**Status / tuning notes:**
-- v1 plan: ~35% chance per spawn, +35 HP, green heal number on pickup;
-  the AI collects by touch (it does not path to crates yet).
-- *(playtest notes to be added after the harness run)*
+**Status / tuning notes:** ✅ Shipped
+- v1: 35% of spawns are med-kits, +35 HP capped at max health, green heal
+  number on pickup, white/red-cross skin (green dot on the minimap). The
+  AI collects by touch — it does not path to crates yet. Crate collection
+  now emits typed events (`pickups.events`) drained by game.js, replacing
+  the old count-comparison hack for the pickup sound.
+- Playtest (scripted harness): heal 50→85, cap 90→100 (wasted overheal is
+  intentional, as in Worms), 72/200 spawns were med-kits (36% ≈ target),
+  kit + cross legible on the night side next to a wooden ammo crate.
 
 ## 4. Headshots — *precision pays*
 
