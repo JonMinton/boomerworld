@@ -5,6 +5,8 @@ a 1v1 real-time arena shooter (human vs AI) played on the **inner surface of a
 circular world**. You walk along the circumference, gravity pulls towards the
 core, and every projectile follows a curved trajectory under radial gravity.
 
+![A Boomer World duel on the sunlit side of the ring: the two fighters face off across a fresh rocket crater, with the full ring visible on the minimap](screenshot.png)
+
 Built with vanilla JS (ES6 modules), WebGL2, and Canvas 2D — no external
 dependencies, no build step.
 
